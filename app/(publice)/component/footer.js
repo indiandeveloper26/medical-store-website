@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { storeData, qrCodes } from "../../lib/data";
+import VER from "../../lib/ver";
 
 export default function Footer() {
   const s = storeData;
@@ -89,6 +90,9 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between gap-2 text-sm text-gray-500">
           <p>© 2026 {s.storeName}, {s.city}. Sab haq surakshit.</p>
           <p>Prescription wali dawai bina prescription nahi milegi.</p>
+           <span className="text-[10px] font-bold text-gray-400">
+                                      {VER || ""}
+                                    </span>
         </div>
       </div>
     </footer>
