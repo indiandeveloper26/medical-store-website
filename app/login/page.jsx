@@ -78,6 +78,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import useAuthStore from "../lib/store/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -85,6 +86,12 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
+
+
+
+
+
+  const setAdmin = useAuthStore((state) => state.setAdmin);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -97,21 +104,42 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
+
       const data = await res.json();
+
+
+
+      console.log('data ', data)
 
       if (!res.ok) {
         setError(data.message || "Login nahi ho paya");
-        setLoading(false);
         return;
       }
 
+      if (!data.user?.id) {
+        throw new Error("Admin ID response mein nahi mili.");
+      }
+
+      // Save login admin in Zustand
+      setAdmin(data.user);
+
       router.push("/admin/dashboard");
       router.refresh();
-    } catch {
-      setError("Server se connect nahi ho paya");
+
+    } catch (error) {
+      setError(error.message || "Server se connect nahi ho paya");
+    } finally {
       setLoading(false);
     }
   };
+
+
+
+
+
+
+
+
 
   const inputClass =
     "w-full bg-white/70 border border-white rounded-xl px-4 py-3 mt-1 outline-none placeholder:text-gray-400 focus:bg-white focus:ring-2 ring-green-500";
